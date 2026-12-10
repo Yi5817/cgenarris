@@ -264,6 +264,9 @@ int mpi_generate_molecular_crystals_with_vdw_cutoff_matrix(
             {
                 long j = 0;
                 success_flag = 0;
+                // A batch in which every attempt fails before the structure
+                // check must not report the crystal of the previous batch.
+                verdict = 0;
                 for(; j < BATCH_SIZE; j++)
                 {
                     //generate
