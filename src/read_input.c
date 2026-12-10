@@ -78,7 +78,7 @@ static int parse_float(const char *key, const char *tok, float *out)
 {
     char *end;
     double v = strtod(tok, &end);
-    if(tok[0] == '\0' || *end != '\0')
+    if(tok[0] == '\0' || *end != '\0' || !isfinite(v))
     {
         fprintf(stderr, "***ERROR: control.in: %s expects a number, got '%s'\n", key, tok);
         return -1;
