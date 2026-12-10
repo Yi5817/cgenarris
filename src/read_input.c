@@ -2,6 +2,9 @@
 #include "crystal_utils.h"
 #include "molecule_utils.h"
 #include "cgenarris/input_settings.h"
+#include <errno.h>
+#include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,8 +49,9 @@ static void settings_defaults(Settings *set)
 static int parse_int(const char *key, const char *tok, int *out)
 {
     char *end;
+    errno = 0;
     long v = strtol(tok, &end, 10);
-    if(tok[0] == '\0' || *end != '\0')
+    if(tok[0] == '\0' || *end != '\0' || errno == ERANGE || v < INT_MIN || v > INT_MAX)
     {
         fprintf(stderr, "***ERROR: control.in: %s expects an integer, got '%s'\n", key, tok);
         return -1;
@@ -59,8 +63,9 @@ static int parse_int(const char *key, const char *tok, int *out)
 static int parse_long(const char *key, const char *tok, long *out)
 {
     char *end;
+    errno = 0;
     long v = strtol(tok, &end, 10);
-    if(tok[0] == '\0' || *end != '\0')
+    if(tok[0] == '\0' || *end != '\0' || errno == ERANGE)
     {
         fprintf(stderr, "***ERROR: control.in: %s expects an integer, got '%s'\n", key, tok);
         return -1;
