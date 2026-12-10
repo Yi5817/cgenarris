@@ -86,7 +86,9 @@ void rotation_matrix_from_vectors(float rotmat[3][3],
 
     // Opposite vectors also have a zero cross product. Choose a perpendicular
     // axis for that pi rotation; do not use the molecular distance tolerance.
-    if(sine < 1e-7f)
+    // Near pi the float cross product is dominated by rounding noise (about
+    // 1e-7) and is not an accurate axis, so that case starts at a larger sine.
+    if(sine < 1e-7f || (cosine < 0 && sine < 1e-2f))
     {
         if(cosine >= 0)
         {
@@ -101,6 +103,14 @@ void rotation_matrix_from_vectors(float rotmat[3][3],
         float basis[3] = {0, 0, 0};
         basis[least] = 1;
         cross_vector3_vector3(axis, a, basis);
+        normalise_vector3(axis);
+        // The half turn maps a to -a; the small rotation from -a to b is
+        // well conditioned.
+        float flip[3][3], rest[3][3], minus_a[3] = {-a[0], -a[1], -a[2]};
+        rotation_mat_around_axis(flip, axis, atan2f(0.0f, -1.0f));
+        rotation_matrix_from_vectors(rest, minus_a, b);
+        mat3b3_mat3b3_multiply(rest, flip, rotmat);
+        return;
     }
     normalise_vector3(axis);
     rotation_mat_around_axis(rotmat, axis, angle);

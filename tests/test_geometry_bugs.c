@@ -118,6 +118,19 @@ static void test_species(void)
 
 static void test_alignment(void)
 {
+    /* Nearly opposite vectors: the cross product alone is rounding noise. */
+    float offsets[]={3e-7f,1e-5f,1e-3f,5e-2f};
+    for(int i=0; i<4; i++)
+    {
+        float a[3]={.36f,.48f,.8f}, b[3]={-.36f,-.48f,-.8f}, rot[3][3], out[3];
+        b[0]+=.8f*offsets[i]; b[2]-=.36f*offsets[i];
+        normalise_vector3(a); normalise_vector3(b);
+        rotation_matrix_from_vectors(rot,a,b);
+        vector3_mat3b3_multiply(rot,a,out);
+        expect(cart_dist(out,b)<1e-5f, "nearly opposite vector alignment");
+        expect(fabsf(det_mat3b3(rot)-1)<1e-5f, "proper rigid rotation");
+    }
+
     float targets[][3]={{-1,0,0},{1,0,0},{1,.01f,0},{-1,.01f,0},{0,1,0}};
     for(int i=0; i<5; i++)
     {
